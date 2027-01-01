@@ -211,10 +211,16 @@ func (s *CountService) Query(query Query) *CountService {
 	return s
 }
 
-// Routing specifies the routing value.
+// Routing specifies a routing value or a comma-separated list of values.
 func (s *CountService) Routing(routing string) *CountService {
 	s.routing = routing
 	return s
+}
+
+// Routings sets the routing values for the count request.
+// Calling Routings with no arguments clears any previous routing.
+func (s *CountService) Routings(routings ...string) *CountService {
+	return s.Routing(strings.Join(routings, ","))
 }
 
 // TerminateAfter indicates the maximum count for each shard, upon reaching
