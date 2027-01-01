@@ -9,6 +9,31 @@ import (
 	"testing"
 )
 
+func TestCountRoutings(t *testing.T) {
+	for _, tt := range []struct {
+		service *CountService
+		want    string
+	}{
+		{NewCountService(nil).Routings("one", "two"), "one,two"},
+		{NewCountService(nil).Routing("old").Routings("new"), "new"},
+		{NewCountService(nil).Routings("one", "two").Routing("three"), "three"},
+		{NewCountService(nil).Routing("old").Routings(), ""},
+	} {
+		_, params, err := tt.service.buildURL()
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, ok := params["routing"]
+		if tt.want == "" {
+			if ok {
+				t.Errorf("expected routing to be omitted, got %q", got)
+			}
+		} else if len(got) != 1 || got[0] != tt.want {
+			t.Errorf("expected one routing parameter with value %q, got %q", tt.want, got)
+		}
+	}
+}
+
 func TestCountURL(t *testing.T) {
 	client := setupTestClientAndCreateIndex(t)
 
